@@ -11,3 +11,5 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
       - run: python analysis/report.py --no-figs
+      # End-to-end factory run on the included data, as if registered at midday 09-24 (backfill can never promote)
+      - run: python -m factory run --mode backfill --as-of 2026-09-24T12:00:00Z --state /tmp/factory --n 100 -v

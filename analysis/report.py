@@ -30,7 +30,13 @@ def load(src: str) -> pd.DataFrame:
     files = sorted(set(glob.glob(f"{src}/*.parquet") + glob.glob(f"{src}/**/*.parquet", recursive=True)))
     if not files:
         sys.exit(f"no parquet files under {src}")
-    df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True).drop_duplicates(["ts_ns", "ticker"])
+    df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    return derive(df)
+
+
+def derive(df: pd.DataFrame) -> pd.DataFrame:
+    """Add the derived columns every analysis uses to raw recorder rows."""
+    df = df.drop_duplicates(["ts_ns", "ticker"]).copy()
     df["t"] = pd.to_datetime(df.ts_ns, utc=True)
     df["event"] = df.ticker.str.rsplit("-", n=1).str[0]
     df["yes_c"], df["no_c"] = df.yes_best_e4 / 100, df.no_best_e4 / 100

@@ -1,0 +1,17 @@
+[Unit]
+Description=Hypothesis factory (paper only): propose, screen, holdout, paper, digest
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=lip
+WorkingDirectory=/opt/kalshi-lip-recorder
+# Only for --proposer llm: ANTHROPIC_API_KEY=... and FACTORY_MODEL=<Claude model ID>
+EnvironmentFile=-/etc/lip/factory.env
+# 15 a day = 105 a week. Reads what lip-recorder writes; writes only the registry and digest.
+ExecStart=/opt/kalshi-lip-recorder/.venv/bin/python -m factory run --data /var/lib/lip --state /var/lib/lip-factory --n 15 -v
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadOnlyPaths=/var/lib/lip
+ReadWritePaths=/var/lib/lip-factory
+PrivateTmp=true

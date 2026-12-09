@@ -15,6 +15,7 @@ This recorder snapshots Kalshi order books for markets in the **Liquidity Incent
 | `lip/recorder.py` | The sweep loop: active programs → top N by reward rate → order books → one Parquet file per sweep. |
 | `analysis/report.py` | Regenerates every table and figure in the write-up. |
 | `analysis/paper_quote.py` | Paper-quotes the LIP: subsidy minus inferred adverse fills, train/test grid, and the pre-registered H1 rule. Results: [PAPER_QUOTE.md](PAPER_QUOTE.md). |
+| `factory/` | The hypothesis factory: 100 pre-registered hypotheses a week, frozen and hashed, screened in-sample, judged on a holdout behind a Benjamini–Hochberg gate, then paper-traded with capped quarter-Kelly. Paper only. See [FACTORY.md](FACTORY.md). |
 | `data/` | 69,450 snapshots from 2026-09-23 to 2026-09-25 (1.8 MB, zstd Parquet). |
 | `deploy/lip-recorder.service` | A systemd unit. |
 
