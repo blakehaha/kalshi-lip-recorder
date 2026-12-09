@@ -178,8 +178,15 @@ def cmd_run(a) -> None:
         alive = reg.by_status(SCREEN_ALIVE, HOLDOUT_PENDING, PROMOTED, PASSED_BACKFILL)
         for h in alive:
             print(f"  {h} {reg.status(h):20s} {json.dumps(reg.specs[h].params)} {reg.last(h)['reason']}")
-        reasons = pd.Series([reg.last(h)["reason"].split(" (")[0].split(" in-sample")[0][:40]
-                             for h in reg.by_status(KILLED)]).value_counts().head(5)
+        def bucket(r: str) -> str:
+            if "in-sample units" in r or "holdout units" in r:
+                return "too few independent event-days"
+            if " net " in f" {r} " or r.startswith("in-sample net") or "net not positive" in r:
+                return "lost money under a fill model"
+            if "one event" in r:
+                return "profit came from one event"
+            return r[:50]
+        reasons = pd.Series([bucket(reg.last(h)["reason"]) for h in reg.by_status(KILLED)]).value_counts()
         for r, n in reasons.items():
             print(f"  killed x{n}: {r}")
 
